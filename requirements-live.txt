@@ -1,0 +1,5 @@
+torch==2.14.0
+vllm==0.33.0
+transformers==5.20.2
+sentence-transformers==5.7.0
+rank-bm25

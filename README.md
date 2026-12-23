@@ -1,4 +1,4 @@
-# VeriGov: Fast Semantic Answer Caching for RAG with Certified Net Accuracy Loss
+# VeriGov: Fast Semantic Answer Caching for RAG with Calibrated Control of Net Accuracy Loss
 
 Code and data for the ICISN paper of the same title. VeriGov is a semantic answer cache for retrieval-augmented
 generation with no model on the serving path. One cosine threshold is calibrated on held-out question clusters so
@@ -34,9 +34,7 @@ pip install -r requirements-live.txt       # only for live serving (GPU)
 
 ## Data
 
-The data bundle `verigov-icisn-data-v1.0.zip` (76 MB; 131 MB unpacked) is distributed as an asset of the v1.0
-release of this repository (SHA-256 `58d1e5ef67663c2529baf22e9726a32ba5a565f1a7acc9ae4f3ed9ef873988bb`). Unzip it
-in the repository root; it creates `data/`:
+The data (131 MB) are included in this repository under `data/`, so a clone is ready to run:
 
 ```
 data/

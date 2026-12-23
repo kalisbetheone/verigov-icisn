@@ -18,8 +18,9 @@ intersection-union test.
 | `verigov/vcache_official.py` | adapter that runs the official vCache code on our streams |
 | `verigov/rag.py` | the live RAG pipeline (bge-m3 + BM25 + RRF, bge-reranker-v2-m3, Qwen3.5-9B via vLLM) |
 | `scripts/replay.py` | Tables 1 and 2 (CPU) |
-| `scripts/serve_live.py` | live serving on one GPU, one JSON line per turn (Table 3) |
-| `scripts/live_table.py` | Table 3 from the per-turn logs |
+| `scripts/robustness.py` | Table 3 and the robustness numbers of Sect. 5.2-5.4 (CPU) |
+| `scripts/serve_live.py` | live serving on one GPU, one JSON line per turn (Table 4) |
+| `scripts/live_table.py` | Table 4 from the per-turn logs |
 | `tests/` | unit tests on synthetic data |
 
 ## Installation
@@ -61,8 +62,20 @@ python scripts/replay.py                              # Table 1 (bge-m3), about 
 python scripts/replay.py --embedder e5-base-v2        # Table 2, one embedder per run
 python scripts/replay.py --embedder all-MiniLM-L6-v2
 python scripts/replay.py --embedder bge-small-en-v1.5
-python scripts/live_table.py --logs data/live_l4      # Table 3 from the released logs
+python scripts/live_table.py --logs data/live_l4      # Table 4 from the released logs
 python -m pytest -q
+```
+
+Robustness analyses (Table 3 and Sect. 5.2-5.4), each writing `results/robustness/<name>.json`:
+
+```bash
+python scripts/robustness.py splits      # 50 new random splits per setting            (~10 min)
+python scripts/robustness.py grid        # fixed threshold grid 0.99, 0.98, ..., 0.50   (~2 min)
+python scripts/robustness.py sweep       # fixed thresholds 0.80-0.98, four embedders  (~5 min)
+python scripts/robustness.py cache       # larger cache, threshold calibrated at k = 1  (~10 min)
+python scripts/robustness.py cacheaware  # size-matched calibration at k = 2 and 4      (~3 min)
+python scripts/robustness.py pararate    # Track C latency at lower paraphrase rates   (~2 min)
+python scripts/robustness.py vcache      # vCache (reimplementation) at several targets (~5 min)
 ```
 
 `replay.py` writes `results/<embedder>/replay.md` and `replay.json`. Per setting it calibrates on 5 streams built
@@ -78,7 +91,7 @@ pip install hnswlib statsmodels scikit-learn
 python scripts/replay.py --official-vcache            # clones vCache into .cache/vCache
 ```
 
-Live serving (Table 3) needs one GPU and downloads the models from Hugging Face. On an NVIDIA L4 (22 GiB):
+Live serving (Table 4) needs one GPU and downloads the models from Hugging Face. On an NVIDIA L4 (22 GiB):
 
 ```bash
 for s in rag exact cos09; do

@@ -1,4 +1,4 @@
-"""Table 3 of the paper from per-turn live logs (data/live_l4 or the output of scripts/serve_live.py).
+"""Table 4 of the paper from per-turn live logs (data/live_l4 or the output of scripts/serve_live.py).
 
     python scripts/live_table.py --logs data/live_l4
 """
@@ -47,8 +47,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--logs", default="data/live_l4")
     logs = Path(ap.parse_args().logs)
-    print("| Stream | System | Reuse | dAcc (pts) [95% CI] | Mean ms (vs RAG) | p50 ms | Miss ms | exact / sem |")
-    print("|---|---|---:|---:|---:|---:|---:|---:|")
+    print("| Stream | System | Reuse | dAcc (pts) [95% CI] | Mean ms (vs RAG) | p50 / p95 ms | Hit ms | Miss ms | "
+          "exact / sem |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     for stream in ("zipf3k", "para"):
         runs = {s: read_jsonl(logs / f"turns_{stream}_{s}.jsonl") for s, _ in SYSTEMS
                 if (logs / f"turns_{stream}_{s}.jsonl").exists()}
@@ -68,8 +69,10 @@ def main() -> None:
                 rel = f"{mean:.1f} ({100 * (t.mean() / np.mean([float(r['t_total']) for r in rag]) - 1):+.1f}%)"
                 mo = miss_overhead_ms(rows, rag)
                 miss = f"{mo:+.1f}" if mo is not None else "--"
+            hit_ms = f"{1000 * t[kind != MISS].mean():.1f}" if (kind != MISS).any() else "--"
             print(f"| {stream} | {label} | {100 * (kind != MISS).mean():.1f}% | {acc} | {rel} | "
-                  f"{1000 * np.percentile(t, 50):.1f} | {miss} | {100 * (kind == EXACT).mean():.1f} / "
+                  f"{1000 * np.percentile(t, 50):.1f} / {1000 * np.percentile(t, 95):.1f} | {hit_ms} | {miss} | "
+                  f"{100 * (kind == EXACT).mean():.1f} / "
                   f"{100 * ((kind != MISS) & (kind != EXACT)).mean():.1f} |")
 
 

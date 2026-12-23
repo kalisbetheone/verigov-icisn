@@ -1,4 +1,4 @@
-"""Live sequential serving of Track C on one GPU (Table 3). Writes one JSON line per turn.
+"""Live sequential serving of Track C on one GPU (Table 4). Writes one JSON line per turn.
 
 Each system serves the stream turn by turn (batch 1) after 20 warm-up RAG turns on dev questions; every turn is
 timed end to end with CUDA synchronisation.

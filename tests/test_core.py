@@ -104,3 +104,24 @@ def test_calibration_is_conservative_when_reuse_hurts():
     assert np.isfinite(got[0.70]["lam"]) and got[0.70]["reuse_cal"] > got[0.01]["reuse_cal"]
     strict = calibrate(preps, bank, [0.70], risk="net+ind", bound="bet", eps_ind=0.001, n_grid=15)
     assert strict[0.70]["lam"] == INF
+
+
+def test_sparse_prepare_and_fill_turns():
+    """dense=False gives the same nearest neighbours; turns before `start` only fill the cache in calibration."""
+    rng = np.random.default_rng(3)
+    qs, emb = [], {}
+    for c in range(30):
+        base = rng.normal(size=16)
+        for j in range(2):
+            v = base + 0.3 * rng.normal(size=16)
+            emb[f"q{c}_{j}"] = (v / np.linalg.norm(v)).astype(np.float32)
+            qs.append({"qid": f"q{c}_{j}", "cluster": f"c{c}", "text": "", "gold": ["g"], "unans": False,
+                       "answer": "g", "correct": True})
+    bank = Bank(qs, emb)
+    stream = make_stream(list(bank.q.values()), "para", 1)
+    a, b = prepare(stream, bank), prepare(stream, bank, dense=False, block=7)
+    assert (a.nn == b.nn).all() and np.allclose(a.cs[1:], b.cs[1:], atol=1e-6)
+    from verigov.calibration import cluster_losses
+    b.start = 20
+    u = cluster_losses([b], bank, Policy("v", kind="verigov", lam=0.0))
+    assert u["n"] == len({bank.q[k]["cluster"] for k in stream[20:]})

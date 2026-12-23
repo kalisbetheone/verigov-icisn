@@ -30,26 +30,40 @@ MISS, EXACT, SEM = 0, 1, 2
 class Prep:
     uniq: list            # distinct phrasings in order of first appearance
     u: np.ndarray         # [T] phrasing index of each turn
-    C: np.ndarray         # [U, U] cosine between phrasings
+    C: np.ndarray | None  # [U, U] cosine between phrasings (None when prepared with dense=False)
     nn: np.ndarray        # [U] nearest phrasing among those seen earlier (-1: none)
     cs: np.ndarray        # [U] cosine to nn
     cl: np.ndarray        # [T] cluster index (Bank.cid) of each turn
     own: np.ndarray       # [T] is the fresh answer correct
     cache: dict = field(default_factory=dict)
+    start: int = 0        # turns before `start` only fill the cache (distractors); losses count from `start`
 
 
-def prepare(stream: list[str], bank: Bank) -> Prep:
+def prepare(stream: list[str], bank: Bank, dense: bool = True, block: int = 2048) -> Prep:
+    """`dense=False` computes only the nearest earlier phrasing, block by block, without keeping the U x U cosine
+    matrix (enough for plain RAG, exact match and VeriGov; the threshold and vCache baselines need dense=True)."""
     idx: dict = {}
     for k in stream:
         idx.setdefault(k, len(idx))
     uniq = list(idx)
     n = len(uniq)
     E = np.stack([bank.emb[k] for k in uniq]).astype(np.float32)
-    C = E @ E.T
-    L = C.copy()
-    L[np.triu_indices(n)] = -np.inf                       # only phrasings that appeared earlier
-    nn = np.argmax(L, axis=1)
-    cs = L[np.arange(n), nn]
+    if dense:
+        C = E @ E.T
+        L = C.copy()
+        L[np.triu_indices(n)] = -np.inf                   # only phrasings that appeared earlier
+        nn = np.argmax(L, axis=1)
+        cs = L[np.arange(n), nn]
+    else:
+        C = None
+        nn = np.zeros(n, dtype=np.int64)
+        cs = np.full(n, -np.inf, dtype=np.float32)
+        for s in range(0, n, block):
+            e = min(n, s + block)
+            L = E[s:e] @ E[:e].T
+            L[np.arange(e - s)[:, None] <= (np.arange(e)[None, :] - s)] = -np.inf
+            nn[s:e] = np.argmax(L, axis=1)
+            cs[s:e] = L[np.arange(e - s), nn[s:e]]
     nn[0], cs[0] = -1, -np.inf
     return Prep(uniq=uniq, u=np.array([idx[k] for k in stream], dtype=np.int64), C=C, nn=nn, cs=cs,
                 cl=np.array([bank.cid[bank.q[k]["cluster"]] for k in stream], dtype=np.int64),

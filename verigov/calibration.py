@@ -42,11 +42,12 @@ def cluster_losses(preps: list[Prep], bank: Bank, pol: Policy) -> dict:
     for P in preps:
         S = simulate(P, bank, pol)
         O = outcome(P, bank, S)
-        fr_ind, den = cluster_frac(P.cl, O["induced"], n_cl)
+        a = P.start                                       # turns before `start` only fill the cache
+        fr_ind, den = cluster_frac(P.cl[a:], O["induced"][a:], n_cl)
         t_ind += fr_ind
-        t_fix += cluster_frac(P.cl, O["fix"], n_cl)[0]
+        t_fix += cluster_frac(P.cl[a:], O["fix"][a:], n_cl)[0]
         cnt += den > 0
-        reuse.append(float((S["kind"] != MISS).mean()))
+        reuse.append(float((S["kind"][a:] != MISS).mean()))
     seen = cnt > 0
     ind, fix = t_ind[seen] / cnt[seen], t_fix[seen] / cnt[seen]
     return {"induced": ind, "fix": fix, "net": ind - fix, "n": int(seen.sum()), "reuse": float(np.mean(reuse))}
@@ -78,10 +79,12 @@ def risk_and_pvalue(u: dict, risk: str, target: float, bound: str, delta: float,
 
 def calibrate(preps: list[Prep], bank: Bank, targets: list[float], risk: str = "net+ind", bound: str = "bet",
               delta: float = 0.1, eps_ind: float | None = 0.05, n_grid: int = 40, min_cos: float = 0.5,
-              base: Policy | None = None) -> dict[float, dict]:
-    """Returns {target: {lam, risk_cal, reuse_cal, n_units}} for every target level (m, or eps for 'ind')."""
+              base: Policy | None = None, grid: list[float] | None = None) -> dict[float, dict]:
+    """Returns {target: {lam, risk_cal, reuse_cal, n_units}} for every target level (m, or eps for 'ind').
+    `grid`: a fixed strict-to-loose threshold grid starting with inf (default: quantiles of the calibration
+    cosines, see lam_grid; the quantiles use only cosines, not losses)."""
     base = base or Policy("VeriGov", kind="verigov")
-    grid = lam_grid(preps, n_grid, min_cos)
+    grid = grid if grid is not None else lam_grid(preps, n_grid, min_cos)
     targets = sorted(float(e) for e in targets)
     u0 = cluster_losses(preps, bank, replace(base, lam=INF))
     r0 = float(u0["induced" if risk == "ind" else "net"].mean())

@@ -63,13 +63,17 @@ def metrics(P: Prep, bank: Bank, pol: Policy, S: dict, lat: Latency | None = Non
     hit = kind != MISS
     n_cl = len(bank.cid)
     macro_net = macro_risk(P.cl, O["net"], n_cl)
+    src_cl = np.array([bank.cid[bank.q[P.uniq[s]]["cluster"]] for s in S["src"].tolist()], dtype=np.int64)
+    cross = hit & (src_cl != P.cl)                        # served the answer of a question from another cluster
     m = {"turns": len(P.u), "unique": len(P.uniq), "ceiling": ceiling(P), "reuse": float(hit.mean()),
          "reuse_exact": float((kind == EXACT).mean()), "reuse_sem": float((kind == SEM).mean()),
          "acc": float(O["served"].mean()), "acc_fresh": float(P.own.mean()),
          "delta_acc": float(O["served"].mean() - P.own.mean()), "delta_acc_macro": -macro_net,
          "induced": float(O["induced"].mean()), "fix": float(O["fix"].mean()),
          "macro_induced": macro_risk(P.cl, O["induced"], n_cl), "macro_net": macro_net,
-         "macro_own": macro_risk(P.cl, P.own, n_cl), "llm_calls": float((~hit).mean())}
+         "macro_own": macro_risk(P.cl, P.own, n_cl), "llm_calls": float((~hit).mean()),
+         "cross_intent": float(cross.mean()), "cross_intent_both_wrong": float((cross & ~P.own & ~O["served"]).mean()),
+         "cross_intent_correct": float((cross & O["served"]).mean())}
     if lat is not None:
         a = lat.arrays(P)
         gen = ~hit

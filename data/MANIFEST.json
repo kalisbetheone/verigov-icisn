@@ -1,0 +1,101 @@
+{
+ "tracks": {
+  "C": {
+   "questions": 3425,
+   "clusters": 1500,
+   "acc_fresh": 0.7535766423357664
+  },
+  "A": {
+   "questions": 5535,
+   "clusters": 1725,
+   "acc_fresh": 0.47226738934056006
+  },
+  "P": {
+   "questions": 3335,
+   "clusters": 1500,
+   "acc_fresh": 0.2380809595202399
+  }
+ },
+ "files": {
+  "embeddings/all-MiniLM-L6-v2.npz": {
+   "bytes": 19069222,
+   "sha256": "f276b0f9763d5d83ace5559dfb0aa95e7e5e51177ec0ae3e3b63d10b479f74dc"
+  },
+  "embeddings/bge-m3.npz": {
+   "bytes": 50544422,
+   "sha256": "db995e7a480b4f09597129f2627ddefd4a2702a1afdd100cbbc9fbf76d1471b0"
+  },
+  "embeddings/bge-small-en-v1.5.npz": {
+   "bytes": 19069222,
+   "sha256": "e2a10b74f967c84a3086f1bb5f145ac8f11a395c360ca6d98628f6696d91f6dc"
+  },
+  "embeddings/e5-base-v2.npz": {
+   "bytes": 37954342,
+   "sha256": "499e783f3063c771b1af172f82447b26ffb9d9541b9b7cd97b6a0efc276e1e83"
+  },
+  "latency/trackC_a100_steps.jsonl": {
+   "bytes": 109923,
+   "sha256": "48bdb8af2503d3bee1f001e05f86d6bd1a77d9ab120b3e7e67197dcc4e60f53e"
+  },
+  "live_l4/turns_para_cos09.jsonl": {
+   "bytes": 476133,
+   "sha256": "d49aa32277283c2edbcaf8c9ea98eefe2f9d72b85d424a5724afc521d6acfa53"
+  },
+  "live_l4/turns_para_exact.jsonl": {
+   "bytes": 429561,
+   "sha256": "b373018dceaaae602341e6d2611c44583d0dcf97c98a8b116dd1863079da22fa"
+  },
+  "live_l4/turns_para_rag.jsonl": {
+   "bytes": 429571,
+   "sha256": "b36776987d78590988d6a6fee3d67fad682dccc98f762d92c3675cfe0795dea2"
+  },
+  "live_l4/turns_para_verigov.jsonl": {
+   "bytes": 473138,
+   "sha256": "0588341cc9860c73cc445dc5447bc9f4ea6791a279a0b73fd5f99d1b0ce7a5ef"
+  },
+  "live_l4/turns_zipf3k_cos09.jsonl": {
+   "bytes": 914633,
+   "sha256": "8b72afa5e33160a573555f5154ce1a5ff6666eb1efbe60bf96bbf9e596965fdb"
+  },
+  "live_l4/turns_zipf3k_exact.jsonl": {
+   "bytes": 887240,
+   "sha256": "6c58c241565fb99b5983f6c96ea05d2860ed97db6766fd9e6f1de63c41fef433"
+  },
+  "live_l4/turns_zipf3k_rag.jsonl": {
+   "bytes": 948333,
+   "sha256": "809031c8d9f5e71567027d9e783e9b4cffe17da1bef02baae56cee4169684445"
+  },
+  "live_l4/turns_zipf3k_verigov.jsonl": {
+   "bytes": 914268,
+   "sha256": "b27becf5f181ae5c5fa5500b4e93277e7175940dd3c39c3d1c6cd49a211730a6"
+  },
+  "trackC_corpus.jsonl": {
+   "bytes": 1055535,
+   "sha256": "d35bd09f2102d3f21c9670ccde96c7e82d6d5fa6c2470f2d08fdb2673de510ef"
+  },
+  "tracks/A/questions.jsonl": {
+   "bytes": 1177341,
+   "sha256": "12764364909dcc88129c3126b2df39d0a4e70d485500844041f5d25f808a4df1"
+  },
+  "tracks/A/splits.json": {
+   "bytes": 271150,
+   "sha256": "110c3b0fdac948b87cbff1dd1dfed78416f5d94af527e372128db4e106977574"
+  },
+  "tracks/C/questions.jsonl": {
+   "bytes": 818261,
+   "sha256": "6b15287ede1d5914f38a04d4cf78a4fb0ae6e59ecb50d5b29a79e863380e5500"
+  },
+  "tracks/C/splits.json": {
+   "bytes": 172510,
+   "sha256": "c45cba1aa891b1588e9db6c0ef0e21065609619a9c72b09948e3f8a9ad7b674a"
+  },
+  "tracks/P/questions.jsonl": {
+   "bytes": 776835,
+   "sha256": "8c70bc5a45804b9043f8967ba6c9a1d0e77f84ebc49fb97f913efee6c297ff6a"
+  },
+  "tracks/P/splits.json": {
+   "bytes": 172510,
+   "sha256": "186f650e9d3d15e473db4ba9cf2c200e51b0013f1f8ca217a17ff9981dd65bdf"
+  }
+ }
+}

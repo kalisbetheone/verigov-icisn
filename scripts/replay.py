@@ -101,6 +101,10 @@ def run_setting(bank, splits, kind, split_ids, lat, V=None, n_official=5) -> dic
                                                      ("macro_net", "macro_induced")}, risk, target, eps_ind)
                                            for ms in per_split])),
                  viol_stream=float(np.mean([violates(m, risk, target, eps_ind) for ms in per_split for m in ms])),
+                 viol_by_split=[bool(violates({k: float(np.mean([m[k] for m in ms])) for k in
+                                               ("macro_net", "macro_induced")}, risk, target, eps_ind))
+                                for ms in per_split],
+                 query_loss_above_target=float(np.mean([-m["delta_acc"] > target for ms in per_split for m in ms])),
                  calib=calib_log[name])
         out["calibrated"][name] = a
     return out
@@ -113,7 +117,7 @@ def fmt(x: float, nd: int = 1) -> str:
 def report(res: dict) -> str:
     L = [f"# Replay results ({res['embedder']}, {len(res['splits'])} splits x {N_TEST} test streams)", "",
          "| Track / stream | System | lambda | Reuse % (exact + sem) | dAcc micro (+-SE) | dAcc macro | "
-         "split viol | stream viol |", "|---|---|---:|---:|---:|---:|---:|---:|"]
+         "cross-intent % (both wrong) | split viol | stream viol |", "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     for tr, ts in res["tracks"].items():
         for sn, s in ts.items():
             rows = [(k, v, None) for k, v in s["baselines"].items()] + [(k, v, v) for k, v in s["calibrated"].items()]
@@ -123,7 +127,8 @@ def report(res: dict) -> str:
                 vs = (f"{fmt(c['viol_split'], 0)}%", f"{fmt(c['viol_stream'], 0)}%") if c else ("", "")
                 L.append(f"| {tr} {sn} | {name} | {lam} | {fmt(m['reuse'])} ({fmt(m['reuse_exact'])} + "
                          f"{fmt(m['reuse_sem'])}) | {100 * m['delta_acc']:+.2f}{se} | "
-                         f"{100 * m['delta_acc_macro']:+.2f} | {vs[0]} | {vs[1]} |")
+                         f"{100 * m['delta_acc_macro']:+.2f} | {fmt(m['cross_intent'], 2)} "
+                         f"({fmt(m['cross_intent_both_wrong'], 2)}) | {vs[0]} | {vs[1]} |")
     return "\n".join(L) + "\n"
 
 
